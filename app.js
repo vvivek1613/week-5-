@@ -88,7 +88,15 @@ function handleAsk() {
   outputArea.innerHTML = '';
   traceArea.innerHTML = '';
 
-  const { orchestrator, tasks } = delegateTasks(prompt, activeAgents.map((agent) => agent.key));
+  const { orchestrator, tasks, combinedResponse } = delegateTasks(prompt, activeAgents.map((agent) => agent.key));
+
+  // Render combined AI Assistant output first so the user sees a single coherent answer.
+  if (combinedResponse) {
+    renderResponse('AI Assistant', combinedResponse, 'orchestrator-card');
+    renderTrace('AI Assistant', JSON.stringify({ prompt: orchestrator.prompt, selectedAgents: orchestrator.selected }, null, 2));
+  }
+
+  // Also render individual agent answers and traces below the synthesized assistant output.
   renderResponse('Orchestrator', `${orchestrator.note}\n\nGuidance:\n${Object.entries(orchestrator.instructions)
     .map(([agent, text]) => `${agent.charAt(0).toUpperCase() + agent.slice(1)}: ${text}`)
     .join('\n')}`, 'orchestrator-card');

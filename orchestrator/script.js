@@ -74,8 +74,9 @@ export function delegateTasks(message, activeAgents = []) {
   const orchestrator = runOrchestrator(message, activeAgents);
   const tasks = orchestrator.selected.map((agentKey) => {
     const agentPrompt = buildAgentPrompt(agentKey, message);
+    const callInput = agentKey === 'math' ? message : agentPrompt;
     const response = agentFunctions[agentKey]
-      ? agentFunctions[agentKey](message)
+      ? agentFunctions[agentKey](callInput)
       : `⚠️ ${engineName} says: ${capitalize(agentKey)} agent is unavailable.`;
     return {
       agentKey,
@@ -85,5 +86,28 @@ export function delegateTasks(message, activeAgents = []) {
       instruction: orchestrator.instructions[agentKey],
     };
   });
-  return { orchestrator, tasks };
+  // Build a combined "live LLM" style response that ties agent outputs together.
+  function extractMainSentence(text) {
+    // remove leading emoji and engine labels, then return first sentence
+    const withoutLabel = text.replace(/^\p{Emoji_Presentation}?[^:]*:\s*/u, '').replace(/^[^:]*:\s*/,'');
+    const first = withoutLabel.split(/[.?!]\s/)[0] || withoutLabel;
+    return first.trim();
+  }
+
+  const snippets = tasks.map((t) => extractMainSentence(t.response));
+  const synthesis = snippets.filter(Boolean).map((s, i) => `(${capitalize(tasks[i].agentKey)}) ${s}.`).join(' ');
+  // Add small rule-based augmentations for common multi-agent questions.
+  const lowerMsg = message.toLowerCase();
+  let augmentation = '';
+  if (/(percent.*air.*oxygen|what percent.*air.*oxygen|percent of the air.*oxygen)/.test(lowerMsg)) {
+    augmentation += `\n\n(Math) Quick fact: Oxygen makes up about 21% of Earth's atmosphere by volume.`;
+  }
+
+  const combinedResponse = `Assistant (class-chat-model) — Answering: "${message}"
+
+${synthesis}${augmentation}
+
+Synthesis: ${snippets.join(' Then ')}.`;
+
+  return { orchestrator, tasks, combinedResponse };
 }

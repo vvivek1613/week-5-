@@ -6,7 +6,7 @@ function matchPhrase(prompt, phrases) {
 
 export function runScienceAgent(message) {
   const prompt = message.trim().toLowerCase();
-  if (matchPhrase(prompt, ['why is the sky blue', 'sky blue'])) {
+  if (matchPhrase(prompt, ['why is the sky blue', 'why the sky is blue', 'sky blue', 'sky is blue'])) {
     return `🔬 ${engineName} says: The sky looks blue because sunlight moves through the atmosphere and interacts with tiny air molecules. Blue light scatters more than red light, so the blue wavelengths spread out and color the sky in the daytime.`;
   }
 
@@ -24,6 +24,10 @@ export function runScienceAgent(message) {
 
   if (matchPhrase(prompt, ['why do we have seasons', 'seasons', 'earth tilt', 'seasons happen'])) {
     return `🌍 ${engineName} says: Seasons occur because Earth tilts on its axis while orbiting the sun. This tilt changes how directly sunlight hits different parts of Earth, creating warmer summers and colder winters over the year.`;
+  }
+
+  if (matchPhrase(prompt, ['what percent of the air is oxygen', 'percent of the air', 'percent of air', 'what percent of air is oxygen'])) {
+    return `🔬 ${engineName} says: Oxygen makes up about 21% of Earth's atmosphere by volume. Nitrogen is the majority at about 78%, and the remaining 1% is other gases.`;
   }
 
   if (matchPhrase(prompt, ['what do we breathe', 'we breathe', 'breathe', 'air we breathe', 'oxygen'])) {
